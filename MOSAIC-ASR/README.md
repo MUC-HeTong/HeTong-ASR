@@ -122,6 +122,15 @@ MOSAIC-ASR/
 
 ## Model and data
 
+## Evaluation Samples
+
+We provide 170 evaluation utterances from 17 evaluation subsets, with 10 utterances per subset.
+
+The evaluation samples, reference transcriptions, model predictions, and CER statistics are available in the [eval_data](./eval_data) directory.
+
+These samples are intended for inference demonstrations and preliminary evaluation rather than independent benchmarking on the full test sets.
+
+For more details, please refer to the [evaluation data README](./eval_data/README.md).
 The model checkpoint is hosted separately on Hugging Face:
 
 [https://huggingface.co/shajiu/MOSAIC-ASR](https://huggingface.co/shajiu/MOSAIC-ASR)
