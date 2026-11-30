@@ -20,7 +20,7 @@ The inference script exposes the following language codes:
 | `mn` | Mongolian | `<\|mn\|>` |
 | `zh` | Chinese | `<\|zh\|>` |
 | `tr` | Turkish | `<\|tr\|>` |
-| `kk` | Kazakh | `<\|kk\|>` |
+| `kk` | Cyrillic Mongolian (proxy token) | `<\|kk\|>` |
 
 **Uyghur token note:** The supplied checkpoint tokenizer/generation configuration does not define `<\|ug\|>`. The project's `eval_fine.py` maps Uyghur to `<\|az\|>`. Accordingly, this inference script accepts `--language ug` and uses the checkpoint token `<\|az\|>`. This mapping follows the supplied project evaluation code.
 
