@@ -1,138 +1,241 @@
-# MOSAIC-ASR
 
-Inference code for the merged MOSAIC-ASR checkpoint.
+<h1 align="center">MOSAIC-ASR</h1>
 
-- **Model checkpoint:** [shajiu/MOSAIC-ASR](https://huggingface.co/shajiu/MOSAIC-ASR)
-- **Model architecture:** `WhisperForConditionalGeneration`
-- **Transformers version used by the model export:** `4.57.3`
-- **Decoding:** greedy decoding (`num_beams=1`, `do_sample=False`)
+<p align="center">
+  <strong>Three-Stage Multilingual Automatic Speech Recognition</strong>
+</p>
 
-> This repository contains inference code only. It does not contain model weights or training code.
+<p align="center">
+  Target-language Continued Pretraining · Auxiliary-language Transfer · Target-domain Fine-tuning
+</p>
 
-## Supported language codes
+<p align="center">
+  <a href="https://huggingface.co/shajiu/MOSAIC-ASR"><img src="https://img.shields.io/badge/🤗%20Hugging%20Face-Model-FFD21E" alt="Hugging Face"></a>
+  <img src="https://img.shields.io/badge/Backbone-Whisper--large--v3-4285F4" alt="Whisper">
+  <img src="https://img.shields.io/badge/Python-3.10+-3776AB" alt="Python">
+  <img src="https://img.shields.io/badge/Transformers-4.57.3-orange" alt="Transformers">
+</p>
 
-The inference script exposes the following language codes:
+<p align="center">
+  <a href="#overview">Overview</a> |
+  <a href="#framework">Framework</a> |
+  <a href="#model-checkpoint">Model</a> |
+  <a href="#quick-start">Quick Start</a> |
+  <a href="#evaluation-samples">Evaluation</a>
+</p>
 
-| `--language` | Language | Checkpoint decoder token |
-|---|---|---|
-| `bo` | Tibetan | `<\|bo\|>` |
-| `ug` | Uyghur | `<\|az\|>` |
-| `mn` | Mongolian | `<\|mn\|>` |
-| `zh` | Chinese | `<\|zh\|>` |
-| `tr` | Turkish | `<\|tr\|>` |
-| `kk` | Cyrillic Mongolian (proxy token) | `<\|kk\|>` |
+---
 
-**Uyghur token note:** The supplied checkpoint tokenizer/generation configuration does not define `<\|ug\|>`. The project's `eval_fine.py` maps Uyghur to `<\|az\|>`. Accordingly, this inference script accepts `--language ug` and uses the checkpoint token `<\|az\|>`. This mapping follows the supplied project evaluation code.
+## Overview
+
+**MOSAIC-ASR** is a multilingual automatic speech recognition (ASR) model based on Whisper-large-v3, focusing on Tibetan, Traditional-script Mongolian, and Uyghur.
+
+The model incorporates auxiliary-language transfer from Mandarin Chinese, Turkish, and Cyrillic Mongolian through a three-stage training framework.
+
+The current release provides:
+
+- Inference code for the final merged MOSAIC-ASR checkpoint.
+- Multilingual evaluation audio and associated metadata.
+- Reference transcriptions, model predictions, and CER statistics.
+- Instructions for model inference.
+
+Training code is not included in the current release.
+
+## Framework
+
+<p align="center">
+  <img src="./images/Framework.png" alt="MOSAIC-ASR Framework" width="100%">
+</p>
+
+<p align="center">
+  <em>Overview of the three-stage MOSAIC-ASR training framework.</em>
+</p>
+
+| Stage | Training Strategy | LoRA Rank |
+|:---:|:---|:---:|
+| Stage 1 | Target-language Continued Pretraining | 32 |
+| Stage 2 | Auxiliary-language Transfer | 32 |
+| Stage 3 | Supervision-aware Target-domain Fine-tuning with Balanced Replay | 256 |
+
+All three stages share a frozen Whisper-large-v3 backbone and employ LoRA adaptation.
+
+The final MOSAIC-ASR checkpoint is obtained after the three consecutive training stages.
+
+## Model Checkpoint
+
+| Model | Backbone | Precision | Model Repository |
+|:---|:---|:---:|:---:|
+| MOSAIC-ASR | Whisper-large-v3 | BF16 | [Hugging Face](https://huggingface.co/shajiu/MOSAIC-ASR) |
+
+The final merged checkpoint is designated for release through the following Hugging Face repository:
+
+**[shajiu/MOSAIC-ASR](https://huggingface.co/shajiu/MOSAIC-ASR)**
+
+> Model weights are pending upload. A local copy of the checkpoint is required for inference until the hosted weights become available.
+
+## Supported Language Codes
+
+| Language | Role | Language Code | Decoder Token |
+|:---|:---:|:---:|:---:|
+| Tibetan | Target | `bo` | `<\|bo\|>` |
+| Traditional-script Mongolian | Target | `mn` | `<\|mn\|>` |
+| Uyghur | Target | `ug` | `<\|az\|>` |
+| Mandarin Chinese | Auxiliary | `zh` | `<\|zh\|>` |
+| Turkish | Auxiliary | `tr` | `<\|tr\|>` |
+| Cyrillic Mongolian | Auxiliary | `kk` | `<\|kk\|>` |
+
+**Language token mapping.** Following the original evaluation implementation, Uyghur uses `<|az|>` as a proxy decoder token because the checkpoint does not define `<|ug|>`. Cyrillic Mongolian uses `<|kk|>` as a proxy token. These mappings are implementation conventions rather than linguistic equivalences.
 
 ## Installation
 
-Python 3.10 or newer is recommended.
+Python 3.10 or newer is recommended. The model checkpoint was exported using Transformers 4.57.3.
 
-Create and activate a virtual environment:
+Run the following commands from the `MOSAIC-ASR` directory.
+
+### 1. Create a virtual environment
 
 ```bash
 python -m venv .venv
 ```
 
-Windows:
-
-```powershell
-.venv\Scripts\activate
-```
-
-Linux/macOS:
+Activate the environment on Linux or macOS:
 
 ```bash
 source .venv/bin/activate
 ```
 
-Install PyTorch for your hardware. For a CUDA-enabled GPU, select the matching command from the official [PyTorch installation page](https://pytorch.org/get-started/locally/). Then install the remaining dependencies:
+On Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+### 2. Install dependencies
+
+Install PyTorch according to your hardware using the [official PyTorch installation guide](https://pytorch.org/get-started/locally/).
+
+Then install the remaining dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-## Quick start
+## Quick Start
 
-The first run downloads the model checkpoint from Hugging Face. The model files are several gigabytes.
-
-```bash
-python inference.py --audio example.wav --language bo
-```
-
-Other examples:
+### Inference with a local checkpoint
 
 ```bash
-python inference.py --audio example.wav --language ug
-python inference.py --audio example.wav --language mn
-python inference.py --audio example.wav --language zh
-python inference.py --audio example.wav --language tr
-python inference.py --audio example.wav --language kk
+python inference.py --audio example.wav --language bo --model ./checkpoints/MOSAIC-ASR
 ```
 
-Choose a device explicitly if needed:
+Replace the audio path and model directory with your actual local paths.
+
+### Inference with Hugging Face
+
+Once the model weights are available on Hugging Face:
 
 ```bash
-python inference.py --audio example.wav --language bo --device cuda:0
-python inference.py --audio example.wav --language bo --device cpu
+python inference.py --audio example.wav --language bo --model shajiu/MOSAIC-ASR
 ```
 
-Save the transcription to a UTF-8 text file:
+### Multilingual inference
 
 ```bash
-python inference.py --audio example.wav --language bo --output result.txt
+# Tibetan
+python inference.py --audio example.wav --language bo --model ./checkpoints/MOSAIC-ASR
+
+# Uyghur
+python inference.py --audio example.wav --language ug --model ./checkpoints/MOSAIC-ASR
+
+# Traditional-script Mongolian
+python inference.py --audio example.wav --language mn --model ./checkpoints/MOSAIC-ASR
 ```
 
-To use a local copy of the checkpoint:
+For other languages, refer to the supported language code table.
+
+### Device selection
 
 ```bash
-python inference.py --audio example.wav --language bo --model ./MOSAIC-ASR
+python inference.py --audio example.wav --language bo --model ./checkpoints/MOSAIC-ASR --device cuda:0
 ```
 
-## Audio input
+Use `--device cpu` for CPU inference.
 
-- Input audio is converted to mono, 16 kHz.
+### Save transcription results
+
+```bash
+python inference.py --audio example.wav --language bo --model ./checkpoints/MOSAIC-ASR --output result.txt
+```
+
+<details>
+<summary><strong>Audio Input and Decoding Details</strong></summary>
+
+<br>
+
+- Audio is converted to mono at 16 kHz.
 - Common audio formats supported by `librosa` can be used.
-- This basic script accepts one audio segment up to 30 seconds long.
-- Split longer recordings into segments before running this script.
+- Each input segment should be no longer than 30 seconds.
+- Longer recordings should be segmented before inference.
 
-## Implementation notes
-
-The script constructs the Whisper decoder prefix explicitly:
+The decoder prefix is constructed explicitly:
 
 ```text
 <|startoftranscript|> <|language|> <|transcribe|> <|notimestamps|>
 ```
 
-It uses greedy decoding to stay consistent with the supplied evaluation script:
+Greedy decoding is used consistently with the original evaluation implementation:
 
-- `num_beams=1`
-- `do_sample=False`
+| Parameter | Value |
+|:---|:---:|
+| `num_beams` | 1 |
+| `do_sample` | False |
+| `max_new_tokens` | 444 |
+| `max_target_positions` | 448 |
 
-The maximum generation length is capped at 444 new tokens because the checkpoint configuration sets `max_target_positions=448` and the decoder prefix uses four tokens.
+The maximum generation length accounts for the four-token decoder prefix.
 
-## Files
+</details>
+
+## Evaluation Samples
+
+The evaluation collection is described in the project documentation as **170 utterances from 17 evaluation subsets**, with 10 utterances per subset.
+
+The evaluation resources include audio samples, reference transcriptions, model predictions, and character error rate (CER) statistics.
+
+### Evaluation Resources
+
+| Resource | Description |
+|:---|:---|
+| [Part 1](./part1/audio/) | Evaluation audio samples |
+| [Part 2](./part2/audio/) | Additional evaluation audio samples |
+| [Manifest](./part1/manifest.tsv) | Evaluation sample manifest |
+| [Metadata](./part1/metadata.jsonl) | Structured sample-level metadata |
+| [Summary](./part1/summary.md) | Evaluation statistics |
+| [Documentation](./part1/README.md) | Evaluation data documentation |
+
+The samples are intended for inference demonstrations and preliminary evaluation rather than independent benchmarking on the complete test sets.
+
+## Repository Structure
 
 ```text
 MOSAIC-ASR/
 ├── README.md
 ├── inference.py
-└── requirements.txt
+├── requirements.txt
+├── images/
+│   └── Framework.png
+├── part1/
+│   ├── audio/
+│   ├── README.md
+│   ├── manifest.tsv
+│   ├── metadata.jsonl
+│   └── summary.md
+└── part2/
+    └── audio/
 ```
 
-## Model and data
+## License and Usage
 
-## Evaluation Samples
+Please refer to the [Hugging Face model repository](https://huggingface.co/shajiu/MOSAIC-ASR) for model licensing and usage terms.
 
-We provide 170 evaluation utterances from 17 evaluation subsets, with 10 utterances per subset.
-
-The evaluation samples, reference transcriptions, model predictions, and CER statistics are available in the [eval_data](./eval_data) directory.
-
-These samples are intended for inference demonstrations and preliminary evaluation rather than independent benchmarking on the full test sets.
-
-For more details, please refer to the [evaluation data README](./eval_data/README.md).
-The model checkpoint is hosted separately on Hugging Face:
-
-[https://huggingface.co/shajiu/MOSAIC-ASR](https://huggingface.co/shajiu/MOSAIC-ASR)
-
-Please follow the model owner's license and usage terms on the Hugging Face model page.
+The evaluation audio remains subject to the applicable terms of its original data sources.
