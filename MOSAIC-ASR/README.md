@@ -205,12 +205,11 @@ The evaluation resources include audio samples, reference transcriptions, model 
 
 | Resource | Description |
 |:---|:---|
-| [Part 1](./part1/audio/) | Evaluation audio samples |
-| [Part 2](./part2/audio/) | Additional evaluation audio samples |
-| [Manifest](./part1/manifest.tsv) | Evaluation sample manifest |
-| [Metadata](./part1/metadata.jsonl) | Structured sample-level metadata |
-| [Summary](./part1/summary.md) | Evaluation statistics |
-| [Documentation](./part1/README.md) | Evaluation data documentation |
+| [Evaluation Audio](./eval_data/audio/) | All 170 evaluation audio samples |
+| [Manifest](./eval_data/manifest.tsv) | Evaluation sample manifest |
+| [Metadata](./eval_data/metadata.jsonl) | Structured sample-level metadata |
+| [Summary](./eval_data/summary.md) | Evaluation statistics |
+| [Documentation](./eval_data/README.md) | Evaluation data documentation |
 
 The samples are intended for inference demonstrations and preliminary evaluation rather than independent benchmarking on the complete test sets.
 
@@ -223,14 +222,12 @@ MOSAIC-ASR/
 ├── requirements.txt
 ├── images/
 │   └── Framework.png
-├── part1/
-│   ├── audio/
-│   ├── README.md
-│   ├── manifest.tsv
-│   ├── metadata.jsonl
-│   └── summary.md
-└── part2/
-    └── audio/
+└── eval_data/
+    ├── audio/
+    ├── README.md
+    ├── manifest.tsv
+    ├── metadata.jsonl
+    └── summary.md
 ```
 
 ## License and Usage
