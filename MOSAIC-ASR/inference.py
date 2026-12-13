@@ -17,7 +17,7 @@ import torch
 from transformers import WhisperForConditionalGeneration, WhisperProcessor
 
 
-DEFAULT_MODEL_ID = "shajiu/MOSAIC-ASR"
+DEFAULT_MODEL_ID = "MUC-HeTong/MOSAIC-ASR"
 SAMPLE_RATE = 16_000
 MAX_AUDIO_SECONDS = 30.0
 MAX_TARGET_POSITIONS = 448
