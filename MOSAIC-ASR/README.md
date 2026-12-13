@@ -235,6 +235,6 @@ MOSAIC-ASR/
 
 ## License and Usage
 
-Please refer to the [Hugging Face model repository](https://huggingface.co/shajiu/MOSAIC-ASR) for model licensing and usage terms.
+Please refer to the [Hugging Face model repository](https://huggingface.co/MUC-HeTong/MOSAIC-ASR) for model licensing and usage terms.
 
 The evaluation audio remains subject to the applicable terms of its original data sources.
