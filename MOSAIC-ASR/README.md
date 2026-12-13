@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://huggingface.co/shajiu/MOSAIC-ASR"><img src="https://img.shields.io/badge/🤗%20Hugging%20Face-Model-FFD21E" alt="Hugging Face"></a>
+  <a href="https://huggingface.co/MUC-HeTong/MOSAIC-ASR"><img src="https://img.shields.io/badge/🤗%20Hugging%20Face-Model-FFD21E" alt="Hugging Face"></a>
   <img src="https://img.shields.io/badge/Backbone-Whisper--large--v3-4285F4" alt="Whisper">
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB" alt="Python">
   <img src="https://img.shields.io/badge/Transformers-4.57.3-orange" alt="Transformers">
@@ -65,14 +65,13 @@ The final MOSAIC-ASR checkpoint is obtained after the three consecutive training
 
 | Model | Backbone | Precision | Model Repository |
 |:---|:---|:---:|:---:|
-| MOSAIC-ASR | Whisper-large-v3 | BF16 | [Hugging Face](https://huggingface.co/shajiu/MOSAIC-ASR) |
+| MOSAIC-ASR | Whisper-large-v3 | BF16 | [Hugging Face](https://huggingface.co/MUC-HeTong/MOSAIC-ASR) |
 
 The final merged checkpoint is designated for release through the following Hugging Face repository:
 
-**[shajiu/MOSAIC-ASR](https://huggingface.co/shajiu/MOSAIC-ASR)**
+**[MUC-HeTong/MOSAIC-ASR](https://huggingface.co/MUC-HeTong/MOSAIC-ASR)**
 
-> Model weights are pending upload. A local copy of the checkpoint is required for inference until the hosted weights become available.
-
+> Model weights have been submitted through Pull Request #1 and will be available for inference after the pull request is merged into the main branch.
 ## Supported Language Codes
 
 | Language | Role | Language Code | Decoder Token |
@@ -135,7 +134,7 @@ Replace the audio path and model directory with your actual local paths.
 Once the model weights are available on Hugging Face:
 
 ```bash
-python inference.py --audio example.wav --language bo --model shajiu/MOSAIC-ASR
+python inference.py --audio example.wav --language bo --model MUC-HeTong/MOSAIC-ASR
 ```
 
 ### Multilingual inference
