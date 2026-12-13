@@ -71,7 +71,7 @@ The final merged checkpoint is designated for release through the following Hugg
 
 **[MUC-HeTong/MOSAIC-ASR](https://huggingface.co/MUC-HeTong/MOSAIC-ASR)**
 
-> Model weights have been submitted through Pull Request #1 and will be available for inference after the pull request is merged into the main branch.
+> The final merged MOSAIC-ASR checkpoint is now publicly available on Hugging Face and can be downloaded directly for inference.
 ## Supported Language Codes
 
 | Language | Role | Language Code | Decoder Token |
@@ -131,7 +131,7 @@ Replace the audio path and model directory with your actual local paths.
 
 ### Inference with Hugging Face
 
-Once the model weights are available on Hugging Face:
+Run inference directly using the Hugging Face checkpoint:
 
 ```bash
 python inference.py --audio example.wav --language bo --model MUC-HeTong/MOSAIC-ASR
